@@ -1,0 +1,12 @@
+# Netlify configuration for Webb Family Finances
+# This app is a single static index.html — no build step needed.
+
+[build]
+  publish = "."
+  command = ""
+
+# Send every route back to index.html (single-page app behaviour).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

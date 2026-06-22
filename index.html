@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#ffffff" />
+<title>Webb Family Finances</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --ink:#0E1B2A; --ink-soft:#46586B; --ink-faint:#8A99A8;
+    --line:#E7ECF1; --line-soft:#F1F4F7;
+    --bg:#FFFFFF; --bg-soft:#F8FAFC; --bg-card:#FFFFFF;
+    --teal:#1A6B8A; --teal-deep:#14566F; --teal-wash:#EAF3F6;
+    --green:#1E7A52; --green-wash:#E8F4ED;
+    --amber:#B5791F; --amber-wash:#FBF2E1;
+    --red:#B23A48; --red-wash:#FBECEE;
+    --shadow:0 1px 2px rgba(14,27,42,.04),0 4px 16px rgba(14,27,42,.05);
+    --shadow-lg:0 2px 6px rgba(14,27,42,.06),0 12px 36px rgba(14,27,42,.09);
+    --r:16px; --r-sm:11px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg-soft);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{padding-bottom:88px}
+  #root{max-width:760px;margin:0 auto;min-height:100vh;background:var(--bg-soft)}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .serif{font-family:Fraunces,Georgia,serif}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select{font-family:inherit;font-size:16px}
+  h1,h2,h3{font-weight:600;letter-spacing:-.02em}
+
+  /* ---- gate ---- */
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg-soft)}
+  .gate-card{width:100%;max-width:360px;text-align:center}
+  .gate-mark{width:56px;height:56px;border-radius:16px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces;font-size:26px;margin:0 auto 22px;box-shadow:var(--shadow-lg)}
+  .gate h1{font-size:23px;margin-bottom:6px}
+  .gate p{color:var(--ink-faint);font-size:14px;margin-bottom:26px}
+  .gate input{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;text-align:center;letter-spacing:.04em;transition:border-color .15s}
+  .gate input:focus{outline:none;border-color:var(--teal)}
+  .gate .err{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal);color:#fff;font-weight:600;font-size:15px;padding:14px 22px;border-radius:var(--r-sm);width:100%;margin-top:14px;transition:transform .08s,background .15s}
+  .btn:active{transform:scale(.985)}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:var(--teal-wash);color:var(--teal-deep)}
+  .btn.subtle{background:#fff;color:var(--ink-soft);border:1.5px solid var(--line)}
+  .btn.sm{width:auto;padding:10px 16px;font-size:14px}
+
+  /* ---- top bar ---- */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .topbar .ttl{font-size:13px;font-weight:600;color:var(--ink-faint);letter-spacing:.02em}
+  .topbar .month-pick{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}
+  .topbar select{border:none;background:var(--bg-soft);padding:7px 11px;border-radius:9px;font-weight:600;color:var(--ink);font-size:14px}
+  .topbar select:focus{outline:none}
+  .sync{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-faint);font-weight:500}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .dot.on{background:var(--green)} .dot.off{background:var(--amber)}
+
+  .wrap{padding:20px 16px 28px}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:13px}
+  .section-gap{margin-top:26px}
+
+  /* ---- hero net position ---- */
+  .hero{background:linear-gradient(155deg,var(--teal-deep),var(--teal));border-radius:var(--r);padding:24px 22px 22px;color:#fff;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+  .hero .big{font-family:Fraunces;font-size:42px;font-weight:500;line-height:1.05;margin:8px 0 4px}
+  .hero .sub{font-size:13px;opacity:.85;display:flex;gap:14px;flex-wrap:wrap}
+  .hero .sub b{font-weight:600}
+
+  /* ---- stat cards ---- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--r);padding:17px 17px;box-shadow:var(--shadow)}
+  .stat .k{font-size:12px;color:var(--ink-faint);font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:25px;font-weight:600;letter-spacing:-.02em}
+  .stat .m{font-size:12px;margin-top:5px;font-weight:500}
+  .pos{color:var(--green)} .neg{color:var(--red)} .neu{color:var(--ink-faint)}
+
+  /* ---- goal / progress ---- */
+  .goal{margin-top:13px}
+  .goal .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .goal .name{font-weight:600;font-size:15px}
+  .goal .amt{font-size:13px;color:var(--ink-soft);font-weight:500}
+  .bar{height:9px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+  .bar.g > i{background:var(--green)} .bar.a > i{background:var(--amber)}
+  .goal .pct{font-size:12px;color:var(--ink-faint);margin-top:6px;font-weight:600}
+
+  /* ---- list rows (accounts/loans) ---- */
+  .lrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+  .lrow:last-child{border-bottom:none}
+  .lrow .l{display:flex;align-items:center;gap:12px;min-width:0}
+  .ic{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .ic.asset{background:var(--green-wash)} .ic.debt{background:var(--red-wash)} .ic.acct{background:var(--teal-wash)}
+  .lrow .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .ty{font-size:12px;color:var(--ink-faint);font-weight:500}
+  .lrow .val{font-weight:600;font-size:16px;text-align:right;flex:none}
+  .lrow .val small{display:block;font-size:11px;color:var(--ink-faint);font-weight:500}
+
+  /* ---- monthly entry form ---- */
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:7px}
+  .field .hint{font-weight:400;color:var(--ink-faint)}
+  .inp{position:relative}
+  .inp .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-weight:600;font-size:15px}
+  .field input[type=text],.field input[type=number],.field input[type=password],.field select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fff;color:var(--ink);transition:border-color .15s}
+  .field .inp input{padding-left:30px}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--teal)}
+  .field textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-family:inherit;font-size:15px;resize:vertical;min-height:74px}
+  .field textarea:focus{outline:none;border-color:var(--teal)}
+
+  .grp-h{font-size:13px;font-weight:700;color:var(--teal-deep);letter-spacing:.03em;text-transform:uppercase;margin:22px 0 13px;display:flex;align-items:center;gap:9px}
+  .grp-h::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal)}
+  .saved-tag{font-size:12px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:5px}
+
+  /* ---- chart ---- */
+  .chartwrap{padding-top:8px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;font-weight:600;color:var(--ink-soft)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .tr-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+  .tr-row:last-child{border-bottom:none}
+  .tr-row .mo{font-weight:600;width:62px;flex:none}
+  .tr-mini{flex:1;height:7px;background:var(--line-soft);border-radius:99px;margin:0 12px;position:relative;overflow:hidden}
+  .tr-mini > i{position:absolute;top:0;bottom:0;left:0;border-radius:99px}
+
+  /* ---- bottom nav ---- */
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 6px calc(9px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+  .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:12px;color:var(--ink-faint);font-size:10px;font-weight:600;flex:1;transition:color .15s}
+  .nav button.on{color:var(--teal)}
+  .nav .nic{font-size:20px;line-height:1}
+  .nav button.on .nic{transform:translateY(-1px)}
+
+  .empty{text-align:center;padding:46px 20px;color:var(--ink-faint)}
+  .empty .e-ic{font-size:34px;margin-bottom:12px}
+  .empty h3{color:var(--ink-soft);font-size:16px;margin-bottom:6px}
+  .empty p{font-size:14px;line-height:1.5;max-width:280px;margin:0 auto 18px}
+
+  .seg{display:flex;background:var(--bg-soft);border-radius:11px;padding:4px;gap:4px;margin-bottom:18px}
+  .seg button{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-faint)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+
+  .mini-lbl{font-size:12px;color:var(--ink-faint);font-weight:600}
+  .divider{height:1px;background:var(--line-soft);margin:18px 0}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px}
+  .pill.g{background:var(--green-wash);color:var(--green)}
+  .pill.a{background:var(--amber-wash);color:var(--amber)}
+  .pill.r{background:var(--red-wash);color:var(--red)}
+
+  /* wizard */
+  .wiz{padding:26px 20px 40px;max-width:520px;margin:0 auto}
+  .wiz .step-ix{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+  .wiz h2{font-size:24px;margin-bottom:8px}
+  .wiz .lead{color:var(--ink-soft);font-size:15px;line-height:1.5;margin-bottom:24px}
+  .wiz .pbar{height:5px;background:var(--line-soft);border-radius:99px;margin-bottom:30px;overflow:hidden}
+  .wiz .pbar > i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .4s}
+  .addbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;border:1.5px dashed var(--line);border-radius:var(--r-sm);color:var(--teal-deep);font-weight:600;font-size:14px;background:var(--bg-soft);margin-top:6px}
+  .rmrow{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+  .rmrow input{flex:1}
+  .rmrow .x{width:38px;height:46px;flex:none;border-radius:10px;background:var(--red-wash);color:var(--red);font-size:18px;display:flex;align-items:center;justify-content:center}
+  .twocol{display:grid;grid-template-columns:1fr 116px;gap:8px}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:60;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;animation:rise .3s}
+  @keyframes rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  @media(max-width:380px){.hero .big{font-size:36px}.stat .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useMemo} = React;
+
+/* ============================================================
+   CONFIG — paste Supabase creds here to enable cloud sync.
+   Leave blank to run on-device (data saved in this browser).
+   ============================================================ */
+const SUPABASE_URL  = "https://thxokexulryubdkurrqs.supabase.co";
+const SUPABASE_ANON  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoeG9rZXh1bHJ5dWJka3VycnFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1NTc0OTQsImV4cCI6MjA5MzEzMzQ5NH0.57K-Lc435pwzBobiMyw2OmOQLZDbEeGcSteOoxwOncs";
+const APP_PASSWORD  = "webb2026";  // shared password — change this to whatever you and Jules want
+const DATA_KEY = "webb_finance_v1";
+
+/* ---------- storage layer (cloud w/ local fallback) ---------- */
+const cloud = (SUPABASE_URL && SUPABASE_ANON && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+
+async function loadData(){
+  if(cloud){
+    try{
+      const {data} = await cloud.from("app_data").select("value").eq("key",DATA_KEY).maybeSingle();
+      if(data && data.value) return data.value;
+    }catch(e){ console.warn("cloud load failed, using local",e); }
+  }
+  try{ const l = localStorage.getItem(DATA_KEY); if(l) return JSON.parse(l); }catch(e){}
+  return null;
+}
+async function saveData(obj){
+  try{ localStorage.setItem(DATA_KEY, JSON.stringify(obj)); }catch(e){}
+  if(cloud){
+    try{ await cloud.from("app_data").upsert({key:DATA_KEY, value:obj}); }catch(e){ console.warn("cloud save failed",e); }
+  }
+}
+
+/* ---------- helpers ---------- */
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = (n)=> (n===""||n==null||isNaN(n)) ? "—" : "$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:0});
+const $c = (n)=> (n<0?"-$":"$")+Math.abs(Number(n||0)).toLocaleString("en-US",{maximumFractionDigits:0});
+const sum = (arr,f)=> arr.reduce((a,b)=>a+(Number(f(b))||0),0);
+const monthKey=(y,m)=>`${y}-${String(m).padStart(2,"0")}`;
+const nowYM=()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()+1};};
+
+/* ---------- default config (seeded from prior planning) ---------- */
+const SEED = {
+  setupDone:false,
+  bufferTarget:25000,
+  goals:[
+    {id:"emfund",name:"Emergency Fund",target:25000,kind:"buffer"},
+    {id:"c529_1",name:"529 — River",target:100000,kind:"saving"},
+    {id:"c529_2",name:"529 — Annie",target:100000,kind:"saving"},
+    {id:"wed_r",name:"River — Wedding Fund",target:15000,kind:"milestone",byAge:25},
+    {id:"wed_a",name:"Annie — Wedding Fund",target:15000,kind:"milestone",byAge:25},
+  ],
+  // accounts (assets) and loans (liabilities) — confirmed/edited in setup
+  accounts:[
+    {id:"chk",name:"Checking",type:"Checking"},
+    {id:"sav",name:"Savings / Buffer",type:"Savings"},
+    {id:"403b",name:"403(b) Retirement",type:"Retirement"},
+    {id:"hsa",name:"HSA",type:"HSA"},
+    {id:"529a",name:"529 — River",type:"529"},
+    {id:"529b",name:"529 — Annie",type:"529"},
+  ],
+  loans:[
+    {id:"mort",name:"Mortgage",type:"Mortgage"},
+    {id:"truck",name:"Truck Loan",type:"Auto"},
+  ],
+  incomes:[
+    {id:"ben",name:"Ben — Salary",type:"Primary"},
+    {id:"jules",name:"Jules — Tutoring",type:"Variable"},
+  ],
+  fixed:[
+    {id:"f_mort",name:"Mortgage"},
+    {id:"f_truck",name:"Truck Payment"},
+    {id:"f_cc",name:"Credit Cards"},
+    {id:"f_tithe",name:"Tithe — Church"},
+    {id:"f_fam",name:"Family Support"},
+  ],
+  variable:[
+    {id:"v_groc",name:"Groceries"},
+    {id:"v_util",name:"Utilities"},
+    {id:"v_gas",name:"Gas / Transport"},
+    {id:"v_misc",name:"Discretionary / Misc"},
+  ],
+  months:{
+    "2026-05":{
+      income:{},   // Jules to fill from May dashboard
+      fixed:{},    // Jules to fill: mortgage, truck, credit cards, tithe, family support
+      variable:{}, // Jules to fill: groceries, utilities, gas, discretionary
+      balances:{
+        "529a":575,    // $550 nana gift + $25 first contribution
+        "529b":575,
+        "403b":500000  // approx — replace with exact statement figure
+        // chk, sav, hsa, mort, truck left blank for Jules to enter from May dashboard
+      },
+      note:"Baseline month. 529s funded ($550 gift + $25 each). 403(b) is an approximate placeholder — update with the exact statement figure. Remaining balances and the May income/expense lines to be entered from the May dashboard."
+    }
+  },
+  // Protection & estate — checklist + amounts, editable in-app (no code needed)
+  protection:[
+    {id:"p_life_emp",name:"Life insurance — employer",done:true,amount:1000000,note:"~$1M through IJM (standard + buy-up). Tied to employment."},
+    {id:"p_life_priv",name:"Life insurance — private term",done:false,amount:0,note:"Foundation policy that travels if you leave IJM."},
+    {id:"p_disability",name:"Long-term disability insurance",done:false,amount:0,note:"Biggest current gap. Check IJM group plan first; own-occupation if not."},
+    {id:"p_will",name:"Wills (both spouses)",done:false,amount:0,note:""},
+    {id:"p_guardian",name:"Guardianship designation",done:false,amount:0,note:"Decides who raises River & Annie. Highest non-insurance priority."},
+    {id:"p_benef",name:"Beneficiaries confirmed",done:false,amount:0,note:"Check 403(b), HSA, life, 529s. Overrides the will."},
+    {id:"p_poa",name:"Power of attorney / healthcare directive",done:false,amount:0,note:""},
+  ],
+  // Post-planner actions — fill in once the fiduciary meeting happens
+  postPlanner:[
+    {id:"pp_roth_ben",name:"Roth IRA — Ben",done:false,amount:0,note:"Annual contribution. Fund before income rises further."},
+    {id:"pp_roth_jules",name:"Spousal Roth IRA — Jules",done:false,amount:0,note:"Second tax-free bucket from household income."},
+    {id:"pp_disability",name:"Disability policy in force",done:false,amount:0,note:"Monthly benefit amount once active."},
+    {id:"pp_term_life",name:"Private term life in force",done:false,amount:0,note:"Coverage amount once active."},
+    {id:"pp_emfund",name:"Emergency fund fully funded",done:false,amount:0,note:"Toward the $25K target."},
+    {id:"pp_planner",name:"Fiduciary planner engaged",done:false,amount:0,note:"Fee-only. The trigger for everything above."},
+  ],
+  stocks:[]  // {id,ticker,name,shares,price,manual:bool,updated}
+};
+
+/* ====================================================================== */
+function App(){
+  const [ready,setReady]=useState(false);
+  const [authed,setAuthed]=useState(false);
+  const [data,setData]=useState(null);
+  const [tab,setTab]=useState("dashboard");
+  const [toast,setToast]=useState(null);
+  const cur=nowYM();
+  const [sel,setSel]=useState(monthKey(cur.y,cur.m));
+
+  useEffect(()=>{(async()=>{
+    const d=await loadData();
+    const base=d || JSON.parse(JSON.stringify(SEED));
+    // migrate: ensure newer fields exist on previously-saved data
+    if(!base.protection) base.protection=JSON.parse(JSON.stringify(SEED.protection));
+    if(!base.postPlanner) base.postPlanner=JSON.parse(JSON.stringify(SEED.postPlanner));
+    if(!base.stocks) base.stocks=[];
+    setData(base);
+    setReady(true);
+    if(sessionStorage.getItem("webb_authed")==="1") setAuthed(true);
+  })();},[]);
+
+  const persist=(next)=>{ setData(next); saveData(next); };
+  const flash=(msg)=>{ setToast(msg); setTimeout(()=>setToast(null),1900); };
+
+  if(!ready) return <div className="gate"><div className="gate-card"><div className="gate-mark serif">W</div></div></div>;
+  if(!authed) return <Gate onPass={()=>{setAuthed(true);sessionStorage.setItem("webb_authed","1");}}/>;
+  if(!data.setupDone) return <Wizard data={data} onDone={(d)=>{d.setupDone=true;persist(d);flash("Setup complete");}}/>;
+
+  return (
+    <>
+      <TopBar tab={tab} sel={sel} setSel={setSel} months={data.months}/>
+      <div className="wrap">
+        {tab==="dashboard" && <Dashboard data={data} sel={sel}/>}
+        {tab==="entry"     && <Entry data={data} sel={sel} setSel={setSel} persist={persist} flash={flash}/>}
+        {tab==="trends"    && <Trends data={data}/>}
+        {tab==="accounts"  && <Accounts data={data} sel={sel}/>}
+        {tab==="plan"      && <Plan data={data} persist={persist} flash={flash}/>}
+        {tab==="settings"  && <Settings data={data} persist={persist} flash={flash}/>}
+      </div>
+      <Nav tab={tab} setTab={setTab}/>
+      {toast && <div className="toast">✓ {toast}</div>}
+    </>
+  );
+}
+
+/* ---------- password gate ---------- */
+function Gate({onPass}){
+  const [v,setV]=useState(""); const [err,setErr]=useState("");
+  const go=()=>{ if(v===APP_PASSWORD){onPass();} else {setErr("That password didn't match. Try again.");} };
+  return (
+    <div className="gate"><div className="gate-card">
+      <div className="gate-mark serif">W</div>
+      <h1 className="serif">Webb Family Finances</h1>
+      <p>Enter the shared password to continue.</p>
+      <input type="password" value={v} placeholder="Password"
+        onChange={e=>{setV(e.target.value);setErr("");}}
+        onKeyDown={e=>e.key==="Enter"&&go()} autoFocus/>
+      <div className="err">{err}</div>
+      <button className="btn" onClick={go}>Unlock</button>
+    </div></div>
+  );
+}
+
+/* ---------- top bar with month picker ---------- */
+function TopBar({tab,sel,setSel,months}){
+  const titles={dashboard:"Dashboard",entry:"Monthly Update",trends:"Trends",accounts:"Accounts & Loans",plan:"Protection & Stocks",settings:"Settings"};
+  const keys=Object.keys(months).sort().reverse();
+  const cur=nowYM(); const curK=monthKey(cur.y,cur.m);
+  const opts = keys.includes(curK)?keys:[curK,...keys];
+  const showPick = tab==="dashboard"||tab==="accounts";
+  const [y,m]=sel.split("-").map(Number);
+  return (
+    <div className="topbar">
+      <div className="ttl">{titles[tab]}</div>
+      {showPick ? (
+        <div className="month-pick">
+          <select value={sel} onChange={e=>setSel(e.target.value)}>
+            {opts.map(k=>{const[yy,mm]=k.split("-").map(Number);return <option key={k} value={k}>{MONTHS[mm-1]} {yy}</option>;})}
+          </select>
+        </div>
+      ) : (
+        <div className="sync"><span className={"dot "+(cloud?"on":"off")}></span>{cloud?"Cloud synced":"On this device"}</div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- computation for a given month ---------- */
+function computeMonth(data,key){
+  const m=data.months[key]||{};
+  const inc=sum(data.incomes,i=>(m.income||{})[i.id]);
+  const fx=sum(data.fixed,f=>(m.fixed||{})[f.id]);
+  const vr=sum(data.variable,v=>(m.variable||{})[v.id]);
+  const exp=fx+vr;
+  const net=inc-exp;
+  const bal=m.balances||{};
+  const acctAssets=sum(data.accounts,a=>bal[a.id]);
+  const stockVal=sum(data.stocks||[],s=>(Number(s.shares)||0)*(Number(s.price)||0));
+  const assets=acctAssets+stockVal;
+  const debts=sum(data.loans,l=>bal[l.id]);
+  const worth=assets-debts;
+  const hasData=Object.keys(m).length>0 && (inc||exp||assets||debts);
+  return {m,inc,fx,vr,exp,net,assets,acctAssets,stockVal,debts,worth,bal,hasData};
+}
+
+/* ---------- DASHBOARD ---------- */
+function Dashboard({data,sel}){
+  const c=computeMonth(data,sel);
+  const [y,mo]=sel.split("-").map(Number);
+  const savingsRate = c.inc? Math.round(c.net/c.inc*100):0;
+
+  if(!c.hasData) return (
+    <div className="empty">
+      <div className="e-ic">📊</div>
+      <h3>No data for {MONTHS[mo-1]} {y} yet</h3>
+      <p>Head to Monthly Update to enter this month's numbers. Once saved, your full snapshot appears here.</p>
+    </div>
+  );
+
+  // buffer goal
+  const bufGoal=data.goals.find(g=>g.kind==="buffer");
+  const bufBal=c.bal[data.accounts.find(a=>/buffer|saving/i.test(a.name))?.id]||0;
+  const bufPct=bufGoal&&bufGoal.target?Math.min(100,Math.round(bufBal/bufGoal.target*100)):0;
+
+  return (
+    <>
+      <div className="hero">
+        <div className="lbl">Net Worth</div>
+        <div className="big num">{$c(c.worth)}</div>
+        <div className="sub">
+          <span><b>{$c(c.assets)}</b> assets</span>
+          <span><b>{$c(c.debts)}</b> debts</span>
+        </div>
+      </div>
+
+      <div className="grid2">
+        <div className="card stat">
+          <div className="k">Monthly Net</div>
+          <div className={"v num "+(c.net>=0?"pos":"neg")}>{$c(c.net)}</div>
+          <div className={"m "+(c.net>=0?"pos":"neg")}>{c.net>=0?"Surplus":"Shortfall"} this month</div>
+        </div>
+        <div className="card stat">
+          <div className="k">Savings Rate</div>
+          <div className={"v num "+(savingsRate>=0?"pos":"neg")}>{savingsRate}%</div>
+          <div className="m neu">of {$c(c.inc)} income</div>
+        </div>
+        <div className="card stat">
+          <div className="k">Income</div>
+          <div className="v num">{$c(c.inc)}</div>
+          <div className="m neu">{data.incomes.length} sources</div>
+        </div>
+        <div className="card stat">
+          <div className="k">Expenses</div>
+          <div className="v num">{$c(c.exp)}</div>
+          <div className="m neu">{$c(c.fx)} fixed · {$c(c.vr)} variable</div>
+        </div>
+      </div>
+
+      <div className="section-gap">
+        <div className="eyebrow">Goals & Progress</div>
+        <div className="card">
+          {data.goals.map((g,i)=>{
+            let bal=0,pct=0;
+            if(g.kind==="buffer"){bal=bufBal;}
+            else if(g.kind==="milestone"){ bal=(c.m.goalSaved||{})[g.id]||0; }
+            else {
+              const gname=g.name.toLowerCase().trim();
+              const acc=data.accounts.find(a=>{
+                const an=a.name.toLowerCase().trim();
+                return an===gname || an===gname.replace(/—\s*/,"") || (gname.includes(an)&&an.length>3) || (an.includes(gname)&&gname.length>3);
+              });
+              bal=acc?(c.bal[acc.id]||0):0;
+            }
+            pct=g.target?Math.min(100,Math.round(bal/g.target*100)):0;
+            const cls=pct>=100?"g":pct>=50?"":"a";
+            return (
+              <div className="goal" key={g.id} style={{marginTop:i?18:4}}>
+                <div className="row"><span className="name">{g.name}</span>
+                  <span className="amt num">{$c(bal)}{g.target?` / ${$c(g.target)}`:""}</span></div>
+                <div className={"bar "+cls}><i style={{width:pct+"%"}}></i></div>
+                {g.target?<div className="pct">{pct}% funded{g.byAge?` · target by age ${g.byAge}`:""}</div>:<div className="pct">No target set</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="section-gap">
+        <div className="eyebrow">Where the money went</div>
+        <div className="card">
+          <Breakdown data={data} c={c}/>
+        </div>
+      </div>
+
+      {c.m.note && (
+        <div className="section-gap">
+          <div className="eyebrow">Jules's note</div>
+          <div className="card"><p style={{fontSize:15,lineHeight:1.55,color:"var(--ink-soft)"}}>{c.m.note}</p></div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Breakdown({data,c}){
+  const items=[
+    ...data.fixed.map(f=>({n:f.name,v:(c.m.fixed||{})[f.id]||0,t:"fixed"})),
+    ...data.variable.map(v=>({n:v.name,v:(c.m.variable||{})[v.id]||0,t:"var"})),
+  ].filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const max=Math.max(...items.map(i=>i.v),1);
+  if(!items.length) return <p className="mini-lbl">No expenses recorded this month.</p>;
+  return items.map((it,i)=>(
+    <div className="tr-row" key={i}>
+      <span style={{flex:"none",width:130,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{it.n}</span>
+      <div className="tr-mini"><i style={{width:(it.v/max*100)+"%",background:it.t==="fixed"?"var(--teal)":"var(--amber)"}}></i></div>
+      <span className="num" style={{fontWeight:600,width:66,textAlign:"right",flex:"none"}}>{$c(it.v)}</span>
+    </div>
+  ));
+}
+
+/* ---------- MONTHLY ENTRY ---------- */
+function Entry({data,sel,setSel,persist,flash}){
+  const cur=nowYM();
+  const [key,setKey]=useState(data.months[sel]?sel:monthKey(cur.y,cur.m));
+  const existing=data.months[key]||{income:{},fixed:{},variable:{},balances:{},note:""};
+  const [form,setForm]=useState(JSON.parse(JSON.stringify({income:{},fixed:{},variable:{},balances:{},note:"",...existing})));
+
+  useEffect(()=>{
+    const ex=data.months[key]||{income:{},fixed:{},variable:{},balances:{},note:""};
+    setForm(JSON.parse(JSON.stringify({income:{},fixed:{},variable:{},balances:{},note:"",...ex})));
+  },[key]);
+
+  const set=(grp,id,val)=>setForm(f=>({...f,[grp]:{...f[grp],[id]:val===""?"":Number(val)}}));
+  const save=()=>{
+    const next={...data,months:{...data.months,[key]:form}};
+    persist(next); setSel(key); flash(`${monthLabel(key)} saved`);
+  };
+  const monthLabel=(k)=>{const[y,m]=k.split("-").map(Number);return `${MONTHS[m-1]} ${y}`;};
+
+  // build last 18 month options
+  const opts=[];
+  let yy=cur.y,mm=cur.m;
+  for(let i=0;i<18;i++){opts.push(monthKey(yy,mm));mm--;if(mm<1){mm=12;yy--;}}
+
+  return (
+    <>
+      <div className="field">
+        <label>Which month are you updating?</label>
+        <select value={key} onChange={e=>setKey(e.target.value)}>
+          {opts.map(k=><option key={k} value={k}>{monthLabel(k)}{data.months[k]?"  ✓ saved":""}</option>)}
+        </select>
+      </div>
+
+      <div className="grp-h">Income</div>
+      {data.incomes.map(it=>(
+        <Money key={it.id} label={it.name} sub={it.type} val={(form.income||{})[it.id]} onChange={v=>set("income",it.id,v)}/>
+      ))}
+
+      <div className="grp-h">Fixed Expenses</div>
+      {data.fixed.map(it=>(
+        <Money key={it.id} label={it.name} val={(form.fixed||{})[it.id]} onChange={v=>set("fixed",it.id,v)}/>
+      ))}
+
+      <div className="grp-h">Variable Expenses</div>
+      {data.variable.map(it=>(
+        <Money key={it.id} label={it.name} val={(form.variable||{})[it.id]} onChange={v=>set("variable",it.id,v)}/>
+      ))}
+
+      <div className="grp-h">Account Balances</div>
+      {data.accounts.map(it=>(
+        <Money key={it.id} label={it.name} sub={it.type} val={(form.balances||{})[it.id]} onChange={v=>set("balances",it.id,v)}/>
+      ))}
+
+      <div className="grp-h">Loan Balances</div>
+      {data.loans.map(it=>(
+        <Money key={it.id} label={it.name} sub={it.type+" — amount owed"} val={(form.balances||{})[it.id]} onChange={v=>set("balances",it.id,v)}/>
+      ))}
+
+      {data.goals.filter(g=>g.kind==="milestone").length>0 && <>
+        <div className="grp-h">Milestone Savings <span style={{fontWeight:400,textTransform:"none",letterSpacing:0,color:"var(--ink-faint)",fontSize:12}}>· total set aside so far</span></div>
+        {data.goals.filter(g=>g.kind==="milestone").map(g=>(
+          <Money key={g.id} label={g.name} sub={g.byAge?`target $${g.target.toLocaleString()} by age ${g.byAge}`:""}
+            val={(form.goalSaved||{})[g.id]}
+            onChange={v=>setForm(f=>({...f,goalSaved:{...(f.goalSaved||{}),[g.id]:v===""?"":Number(v)}}))}/>
+        ))}
+      </>}
+
+      <div className="grp-h">Note for the month</div>
+      <div className="field">
+        <label>Anything to flag? <span className="hint">(one-off costs, things you're watching)</span></label>
+        <textarea value={form.note||""} onChange={e=>setForm(f=>({...f,note:e.target.value}))}
+          placeholder="e.g. May was high — annual insurance premium hit this month."/>
+      </div>
+
+      <button className="btn" onClick={save} style={{marginTop:8}}>Save {monthLabel(key)}</button>
+      <div style={{height:10}}/>
+    </>
+  );
+}
+function Money({label,sub,val,onChange}){
+  return (
+    <div className="field">
+      <label>{label}{sub?<span className="hint"> · {sub}</span>:""}</label>
+      <div className="inp"><span className="pre">$</span>
+        <input type="number" inputMode="decimal" value={val===0?0:(val||"")}
+          placeholder="0" onChange={e=>onChange(e.target.value)}/>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- ACCOUNTS & LOANS ---------- */
+function Accounts({data,sel}){
+  const c=computeMonth(data,sel);
+  const [y,mo]=sel.split("-").map(Number);
+  return (
+    <>
+      <div className="card">
+        <div className="eyebrow" style={{marginBottom:4}}>Assets · {MONTHS[mo-1]} {y}</div>
+        <div style={{margin:"10px 0 4px"}}>
+          {data.accounts.map(a=>(
+            <div className="lrow" key={a.id}>
+              <div className="l"><div className="ic asset">{iconFor(a.type)}</div>
+                <div><div className="nm">{a.name}</div><div className="ty">{a.type}</div></div></div>
+              <div className="val num">{$c(c.bal[a.id]||0)}</div>
+            </div>
+          ))}
+          {c.stockVal>0 && (
+            <div className="lrow">
+              <div className="l"><div className="ic asset">📈</div>
+                <div><div className="nm">Stock Holdings</div><div className="ty">{(data.stocks||[]).length} holdings · see Plan</div></div></div>
+              <div className="val num">{$c(c.stockVal)}</div>
+            </div>
+          )}
+        </div>
+        <div className="divider"/>
+        <div className="lrow"><div className="l" style={{paddingLeft:2}}><b>Total assets</b></div>
+          <div className="val num" style={{color:"var(--green)"}}>{$c(c.assets)}</div></div>
+      </div>
+
+      <div className="card section-gap">
+        <div className="eyebrow" style={{marginBottom:4}}>Loans & Liabilities</div>
+        <div style={{margin:"10px 0 4px"}}>
+          {data.loans.map(l=>(
+            <div className="lrow" key={l.id}>
+              <div className="l"><div className="ic debt">{iconFor(l.type)}</div>
+                <div><div className="nm">{l.name}</div><div className="ty">{l.type}</div></div></div>
+              <div className="val num">{$c(c.bal[l.id]||0)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="divider"/>
+        <div className="lrow"><div className="l" style={{paddingLeft:2}}><b>Total owed</b></div>
+          <div className="val num" style={{color:"var(--red)"}}>{$c(c.debts)}</div></div>
+      </div>
+
+      <div className="card section-gap">
+        <div className="lrow"><div className="l" style={{paddingLeft:2}}>
+          <div><div className="nm" style={{fontSize:16}}>Net Worth</div>
+          <div className="ty">Assets minus liabilities</div></div></div>
+          <div className="val num" style={{fontSize:20}}>{$c(c.worth)}</div></div>
+      </div>
+    </>
+  );
+}
+function iconFor(t){
+  const m={Checking:"💳",Savings:"🛟",Retirement:"🌅",HSA:"🩺","529":"🎓",Mortgage:"🏠",Auto:"🚙",Investment:"📈"};
+  return m[t]||"💼";
+}
+
+/* ---------- TRENDS ---------- */
+function Trends({data}){
+  const [mode,setMode]=useState("monthly");
+  const keys=Object.keys(data.months).filter(k=>computeMonth(data,k).hasData).sort();
+  if(!keys.length) return (
+    <div className="empty"><div className="e-ic">📈</div><h3>No trends yet</h3>
+      <p>Once you've saved a couple of months, your income, spending, and net-worth trends show up here.</p></div>
+  );
+  const rows=keys.map(k=>({k,...computeMonth(data,k)}));
+
+  if(mode==="yearly"){
+    const byYear={};
+    rows.forEach(r=>{const y=r.k.split("-")[0];(byYear[y]=byYear[y]||[]).push(r);});
+    return (
+      <>
+        <Seg mode={mode} setMode={setMode}/>
+        {Object.entries(byYear).sort().reverse().map(([y,rs])=>{
+          const inc=sum(rs,r=>r.inc),exp=sum(rs,r=>r.exp),net=inc-exp;
+          const last=rs[rs.length-1];
+          return (
+            <div className="card" key={y} style={{marginBottom:14}}>
+              <div className="row" style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:14}}>
+                <h2 className="serif" style={{fontSize:22}}>{y}</h2>
+                <span className={"pill "+(net>=0?"g":"r")}>{net>=0?"Net positive":"Net negative"}</span>
+              </div>
+              <div className="grid2" style={{marginTop:0}}>
+                <Mini k="Total income" v={$c(inc)}/>
+                <Mini k="Total spent" v={$c(exp)}/>
+                <Mini k="Net saved" v={$c(net)} cls={net>=0?"pos":"neg"}/>
+                <Mini k="Year-end worth" v={$c(last.worth)}/>
+              </div>
+              <div className="mini-lbl" style={{marginTop:12}}>{rs.length} month{rs.length>1?"s":""} recorded</div>
+            </div>
+          );
+        })}
+      </>
+    );
+  }
+
+  if(mode==="networth"){
+    const max=Math.max(...rows.map(r=>Math.abs(r.worth)),1);
+    return (
+      <>
+        <Seg mode={mode} setMode={setMode}/>
+        <div className="card">
+          <div className="eyebrow">Net worth over time</div>
+          {rows.map(r=>{
+            const[y,m]=r.k.split("-").map(Number);
+            return (
+              <div className="tr-row" key={r.k}>
+                <span className="mo">{MONTHS[m-1]} {String(y).slice(2)}</span>
+                <div className="tr-mini"><i style={{width:(Math.abs(r.worth)/max*100)+"%",background:r.worth>=0?"var(--teal)":"var(--red)"}}></i></div>
+                <span className="num" style={{fontWeight:600,width:74,textAlign:"right",flex:"none"}}>{$c(r.worth)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+
+  // monthly income vs expense
+  const max=Math.max(...rows.map(r=>Math.max(r.inc,r.exp)),1);
+  return (
+    <>
+      <Seg mode={mode} setMode={setMode}/>
+      <div className="card">
+        <div className="eyebrow">Income vs. spending</div>
+        {rows.slice().reverse().map(r=>{
+          const[y,m]=r.k.split("-").map(Number);
+          return (
+            <div key={r.k} style={{padding:"12px 0",borderBottom:"1px solid var(--line-soft)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+                <span style={{fontWeight:600,fontSize:14}}>{MONTHS[m-1]} {y}</span>
+                <span className={"num "+(r.net>=0?"pos":"neg")} style={{fontWeight:600,fontSize:14}}>{r.net>=0?"+":""}{$c(r.net)}</span>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:5}}>
+                <span style={{fontSize:11,width:30,color:"var(--ink-faint)",fontWeight:600}}>In</span>
+                <div className="tr-mini" style={{margin:0}}><i style={{width:(r.inc/max*100)+"%",background:"var(--green)"}}></i></div>
+                <span className="num" style={{fontSize:12,width:60,textAlign:"right",fontWeight:600}}>{$c(r.inc)}</span>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <span style={{fontSize:11,width:30,color:"var(--ink-faint)",fontWeight:600}}>Out</span>
+                <div className="tr-mini" style={{margin:0}}><i style={{width:(r.exp/max*100)+"%",background:"var(--teal)"}}></i></div>
+                <span className="num" style={{fontSize:12,width:60,textAlign:"right",fontWeight:600}}>{$c(r.exp)}</span>
+              </div>
+            </div>
+          );
+        })}
+        <div className="legend"><span><i style={{background:"var(--green)"}}></i>Income</span><span><i style={{background:"var(--teal)"}}></i>Expenses</span></div>
+      </div>
+    </>
+  );
+}
+function Seg({mode,setMode}){
+  const opts=[["monthly","Monthly"],["yearly","Yearly"],["networth","Net Worth"]];
+  return <div className="seg">{opts.map(([k,l])=><button key={k} className={mode===k?"on":""} onClick={()=>setMode(k)}>{l}</button>)}</div>;
+}
+function Mini({k,v,cls=""}){return <div className="card stat" style={{boxShadow:"none",border:"1px solid var(--line)"}}><div className="k">{k}</div><div className={"v num "+cls} style={{fontSize:20}}>{v}</div></div>;}
+
+/* ---------- PLAN: protection checklist, post-planner, stocks ---------- */
+function Plan({data,persist,flash}){
+  const [view,setView]=useState("protection");
+  return (
+    <>
+      <div className="seg">
+        <button className={view==="protection"?"on":""} onClick={()=>setView("protection")}>Protection</button>
+        <button className={view==="planner"?"on":""} onClick={()=>setView("planner")}>Post-Planner</button>
+        <button className={view==="stocks"?"on":""} onClick={()=>setView("stocks")}>Stocks</button>
+      </div>
+      {view==="protection" && <Checklist data={data} persist={persist} flash={flash} field="protection"
+        title="Protection & Estate"
+        lead="Tick each item as it's handled. Tap a row to add an amount or note. Updates save automatically." />}
+      {view==="planner" && <Checklist data={data} persist={persist} flash={flash} field="postPlanner"
+        title="After the planner meeting"
+        lead="Once you've met the fiduciary, record what you put in place here — Roth IRAs, disability, term life, and the rest." />}
+      {view==="stocks" && <Stocks data={data} persist={persist} flash={flash}/>}
+    </>
+  );
+}
+
+function Checklist({data,persist,flash,field,title,lead}){
+  const items=data[field]||[];
+  const [open,setOpen]=useState(null);
+  const done=items.filter(i=>i.done).length;
+  const totalAmt=sum(items.filter(i=>i.done),i=>i.amount);
+  const toggle=(id)=>{const next={...data};next[field]=items.map(i=>i.id===id?{...i,done:!i.done}:i);persist(next);};
+  const edit=(id,key,val)=>{const next={...data};next[field]=items.map(i=>i.id===id?{...i,[key]:val}:i);persist(next);};
+  const add=()=>{const next={...data};next[field]=[...items,{id:"c"+Date.now(),name:"New item",done:false,amount:0,note:""}];persist(next);flash("Item added");};
+  return (
+    <>
+      <div className="hero" style={{background:"linear-gradient(155deg,#243B53,#34556F)"}}>
+        <div className="lbl">{title}</div>
+        <div className="big num" style={{fontSize:34}}>{done}<span style={{fontSize:20,opacity:.7}}>/{items.length}</span></div>
+        <div className="sub"><span>{done===items.length?"All handled ✓":`${items.length-done} still open`}</span>
+          {totalAmt>0 && <span><b>{$c(totalAmt)}</b> coverage logged</span>}</div>
+      </div>
+      <p className="mini-lbl" style={{margin:"16px 2px 14px",lineHeight:1.5}}>{lead}</p>
+      <div className="card">
+        {items.map((it,i)=>(
+          <div key={it.id} style={{borderBottom:i<items.length-1?"1px solid var(--line-soft)":"none",padding:"4px 0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,padding:"10px 0",cursor:"pointer"}} onClick={()=>setOpen(open===it.id?null:it.id)}>
+              <button onClick={(e)=>{e.stopPropagation();toggle(it.id);}}
+                style={{width:24,height:24,borderRadius:7,flex:"none",border:it.done?"none":"2px solid var(--line)",
+                background:it.done?"var(--green)":"#fff",color:"#fff",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                {it.done?"✓":""}</button>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontWeight:600,fontSize:15,color:it.done?"var(--ink-soft)":"var(--ink)"}}>{it.name}</div>
+                {it.amount>0 && <div className="num" style={{fontSize:13,color:"var(--ink-faint)",fontWeight:600,marginTop:2}}>{$c(it.amount)}</div>}
+              </div>
+              <span style={{color:"var(--ink-faint)",fontSize:13}}>{open===it.id?"▲":"▾"}</span>
+            </div>
+            {open===it.id && (
+              <div style={{padding:"4px 0 14px 36px"}}>
+                <div className="field" style={{marginBottom:10}}>
+                  <label>Name</label>
+                  <input type="text" value={it.name} onChange={e=>edit(it.id,"name",e.target.value)}/>
+                </div>
+                <div className="field" style={{marginBottom:10}}>
+                  <label>Amount <span className="hint">(coverage, balance, or contribution)</span></label>
+                  <div className="inp"><span className="pre">$</span>
+                    <input type="number" value={it.amount||""} placeholder="0" onChange={e=>edit(it.id,"amount",Number(e.target.value)||0)}/></div>
+                </div>
+                <div className="field" style={{marginBottom:6}}>
+                  <label>Note</label>
+                  <textarea value={it.note||""} onChange={e=>edit(it.id,"note",e.target.value)} style={{minHeight:56}}/>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <button className="addbtn" onClick={add} style={{marginTop:14}}>+ Add an item</button>
+    </>
+  );
+}
+
+function Stocks({data,persist,flash}){
+  const stocks=data.stocks||[];
+  const [busy,setBusy]=useState(null);
+  const total=sum(stocks,s=>(Number(s.shares)||0)*(Number(s.price)||0));
+  const add=()=>{const next={...data};next.stocks=[...stocks,{id:"s"+Date.now(),ticker:"",name:"",shares:0,price:0,manual:false,updated:""}];persist(next);};
+  const upd=(id,key,val)=>{const next={...data};next.stocks=stocks.map(s=>s.id===id?{...s,[key]:val}:s);persist(next);};
+  const remove=(id)=>{const next={...data};next.stocks=stocks.filter(s=>s.id!==id);persist(next);};
+
+  // Live quote via public endpoint (works in-browser on your devices).
+  const fetchPrice=async(s)=>{
+    if(!s.ticker){flash("Enter a ticker first");return;}
+    setBusy(s.id);
+    const t=s.ticker.trim().toUpperCase();
+    try{
+      // Stooq: free, no key, CORS-friendly. Format: SYMBOL.US
+      const url=`https://stooq.com/q/l/?s=${t.toLowerCase()}.us&f=sd2t2ohlcvn&h&e=csv`;
+      const r=await fetch(url);
+      const txt=await r.text();
+      const lines=txt.trim().split("\n");
+      if(lines.length>=2){
+        const cols=lines[1].split(",");
+        const close=parseFloat(cols[6]);
+        const name=cols[cols.length-1];
+        if(!isNaN(close)&&close>0){
+          const next={...data};
+          next.stocks=stocks.map(x=>x.id===s.id?{...x,price:close,name:(name&&name!=="N/D")?name:x.name,manual:false,updated:new Date().toISOString().slice(0,10)}:x);
+          persist(next);flash(`${t} updated`);setBusy(null);return;
+        }
+      }
+      flash(`Couldn't fetch ${t} — enter price manually`);
+      upd(s.id,"manual",true);
+    }catch(e){
+      flash("Live lookup blocked here — enter price manually");
+      upd(s.id,"manual",true);
+    }
+    setBusy(null);
+  };
+
+  return (
+    <>
+      <div className="hero" style={{background:"linear-gradient(155deg,#14566F,#1A6B8A)"}}>
+        <div className="lbl">Stock Holdings</div>
+        <div className="big num">{$c(total)}</div>
+        <div className="sub"><span>{stocks.length} holding{stocks.length!==1?"s":""}</span></div>
+      </div>
+      <p className="mini-lbl" style={{margin:"16px 2px 14px",lineHeight:1.5}}>
+        Enter a ticker and tap <b>Get price</b> to pull the latest close. If a symbol isn't found (or it's something private), switch to manual and type the value yourself.
+      </p>
+
+      {stocks.length===0 && (
+        <div className="empty" style={{padding:"30px 20px"}}>
+          <div className="e-ic">📈</div><h3>No holdings yet</h3>
+          <p>Add your first stock when you're ready — nothing here affects your other numbers until you do.</p>
+        </div>
+      )}
+
+      {stocks.map(s=>{
+        const val=(Number(s.shares)||0)*(Number(s.price)||0);
+        return (
+          <div className="card" key={s.id} style={{marginBottom:12}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+              <div style={{flex:1}}>
+                <div className="twocol" style={{gridTemplateColumns:"1fr 1fr",gap:8}}>
+                  <div><label style={{fontSize:12,fontWeight:600,color:"var(--ink-soft)"}}>Ticker</label>
+                    <input type="text" value={s.ticker} placeholder="AAPL" maxLength={6}
+                      onChange={e=>upd(s.id,"ticker",e.target.value.toUpperCase())}
+                      style={{width:"100%",padding:"11px 12px",border:"1.5px solid var(--line)",borderRadius:10,textTransform:"uppercase",fontWeight:600,marginTop:6}}/></div>
+                  <div><label style={{fontSize:12,fontWeight:600,color:"var(--ink-soft)"}}>Shares</label>
+                    <input type="number" value={s.shares||""} placeholder="0"
+                      onChange={e=>upd(s.id,"shares",Number(e.target.value)||0)}
+                      style={{width:"100%",padding:"11px 12px",border:"1.5px solid var(--line)",borderRadius:10,marginTop:6}}/></div>
+                </div>
+              </div>
+              <button onClick={()=>remove(s.id)} style={{marginLeft:10,marginTop:24,width:34,height:40,borderRadius:9,background:"var(--red-wash)",color:"var(--red)",fontSize:17,flex:"none"}}>×</button>
+            </div>
+            {s.name && <div className="mini-lbl" style={{marginBottom:10,marginTop:-2}}>{s.name}</div>}
+
+            <div className="twocol" style={{gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+              <div><label style={{fontSize:12,fontWeight:600,color:"var(--ink-soft)"}}>Price / share</label>
+                <div className="inp" style={{marginTop:6}}><span className="pre">$</span>
+                  <input type="number" value={s.price||""} placeholder="0.00"
+                    onChange={e=>{upd(s.id,"price",Number(e.target.value)||0);upd(s.id,"manual",true);}}
+                    style={{width:"100%",padding:"11px 12px 11px 30px",border:"1.5px solid var(--line)",borderRadius:10}}/></div></div>
+              <div><label style={{fontSize:12,fontWeight:600,color:"var(--ink-soft)"}}>Value</label>
+                <div className="num" style={{fontSize:18,fontWeight:600,padding:"11px 0",marginTop:6}}>{$c(val)}</div></div>
+            </div>
+
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <button className="btn sm ghost" disabled={busy===s.id} onClick={()=>fetchPrice(s)} style={{width:"auto",margin:0}}>
+                {busy===s.id?"Fetching…":"↻ Get price"}</button>
+              <span className="mini-lbl">
+                {s.updated?`Updated ${s.updated}${s.manual?" · manual":" · live"}`:(s.manual?"Manual entry":"Not priced yet")}
+              </span>
+            </div>
+          </div>
+        );
+      })}
+
+      <button className="addbtn" onClick={add} style={{marginTop:stocks.length?2:14}}>+ Add a stock</button>
+    </>
+  );
+}
+
+/* ---------- SETTINGS ---------- */
+function Settings({data,persist,flash}){
+  const editList=(field,label,withType)=>({field,label,withType});
+  const [edit,setEdit]=useState(null);
+  return (
+    <>
+      <div className="card">
+        <div className="eyebrow" style={{marginBottom:12}}>Manage your setup</div>
+        {[
+          ["incomes","Income sources",false],
+          ["accounts","Accounts (assets)",true],
+          ["loans","Loans & liabilities",true],
+          ["fixed","Fixed expenses",false],
+          ["variable","Variable expenses",false],
+        ].map(([f,l,t])=>(
+          <div className="lrow" key={f} onClick={()=>setEdit({field:f,label:l,withType:t})} style={{cursor:"pointer"}}>
+            <div className="l"><div className="nm">{l}</div></div>
+            <div className="ty num">{data[f].length} · edit ›</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card section-gap">
+        <div className="eyebrow" style={{marginBottom:12}}>Goals</div>
+        {data.goals.map((g,i)=>(
+          <div className="field" key={g.id} style={{marginBottom:14}}>
+            <label>{g.name} — target</label>
+            <div className="inp"><span className="pre">$</span>
+              <input type="number" value={g.target||""} placeholder="0"
+                onChange={e=>{const next={...data};next.goals[i].target=Number(e.target.value)||0;persist(next);}}/>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="card section-gap">
+        <div className="eyebrow" style={{marginBottom:8}}>Data</div>
+        <p className="mini-lbl" style={{lineHeight:1.5,marginBottom:14}}>
+          {cloud?"Synced to the cloud — both of you see the same data.":"Saved on this device only. Add Supabase keys in the file to sync across devices."}
+        </p>
+        <button className="btn subtle" onClick={()=>{
+          const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+          const u=URL.createObjectURL(blob);const a=document.createElement("a");
+          a.href=u;a.download="webb-finance-backup.json";a.click();
+        }}>Download backup</button>
+      </div>
+
+      {edit && <ListEditor data={data} persist={persist} flash={flash} cfg={edit} onClose={()=>setEdit(null)}/>}
+    </>
+  );
+}
+
+function ListEditor({data,persist,flash,cfg,onClose}){
+  const [items,setItems]=useState(JSON.parse(JSON.stringify(data[cfg.field])));
+  const TYPES=["Checking","Savings","Retirement","HSA","529","Investment","Mortgage","Auto","Other"];
+  const add=()=>setItems(a=>[...a,{id:"x"+Date.now()+Math.random().toString(36).slice(2,5),name:"",type:cfg.withType?"Other":undefined}]);
+  const save=()=>{const next={...data};next[cfg.field]=items.filter(i=>i.name.trim());persist(next);flash(cfg.label+" updated");onClose();};
+  return (
+    <div style={{position:"fixed",inset:0,background:"rgba(14,27,42,.45)",zIndex:70,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={onClose}>
+      <div onClick={e=>e.stopPropagation()} style={{background:"#fff",width:"100%",maxWidth:760,borderRadius:"22px 22px 0 0",padding:"22px 18px calc(26px + env(safe-area-inset-bottom))",maxHeight:"86vh",overflow:"auto"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+          <h2 className="serif" style={{fontSize:21}}>{cfg.label}</h2>
+          <button onClick={onClose} style={{fontSize:24,color:"var(--ink-faint)",width:34}}>×</button>
+        </div>
+        {items.map((it,i)=>(
+          <div key={it.id} className="rmrow">
+            {cfg.withType?(
+              <div className="twocol" style={{flex:1}}>
+                <input type="text" placeholder="Name" value={it.name} onChange={e=>{const a=[...items];a[i].name=e.target.value;setItems(a);}}/>
+                <select value={it.type} onChange={e=>{const a=[...items];a[i].type=e.target.value;setItems(a);}}>
+                  {TYPES.map(t=><option key={t}>{t}</option>)}
+                </select>
+              </div>
+            ):(
+              <input type="text" placeholder="Name" value={it.name} onChange={e=>{const a=[...items];a[i].name=e.target.value;setItems(a);}}/>
+            )}
+            <button className="x" onClick={()=>setItems(items.filter((_,x)=>x!==i))}>×</button>
+          </div>
+        ))}
+        <button className="addbtn" onClick={add}>+ Add another</button>
+        <button className="btn" onClick={save} style={{marginTop:18}}>Save changes</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- SETUP WIZARD ---------- */
+function Wizard({data,onDone}){
+  const [step,setStep]=useState(0);
+  const [d,setD]=useState(JSON.parse(JSON.stringify(data)));
+  const steps=["welcome","income","accounts","loans","fixed","variable","goals","done"];
+  const pct=Math.round(step/(steps.length-1)*100);
+  const next=()=>setStep(s=>Math.min(s+1,steps.length-1));
+  const back=()=>setStep(s=>Math.max(s-1,0));
+  const update=(field,items)=>setD(x=>({...x,[field]:items}));
+
+  const S=steps[step];
+  return (
+    <div className="wiz">
+      <div className="pbar"><i style={{width:pct+"%"}}></i></div>
+
+      {S==="welcome" && <>
+        <div className="step-ix">Setup</div>
+        <h2 className="serif">Let's set up your dashboard</h2>
+        <p className="lead">A few quick questions to mirror your spreadsheet. I've pre-filled what I already know from your planning — just confirm or tweak each list. Takes about 3 minutes.</p>
+        <button className="btn" onClick={next}>Get started</button>
+      </>}
+
+      {S==="income" && <WizList title="Income sources" lead="Who/what brings money in each month? Ben's salary and Jules's tutoring are pre-filled." items={d.incomes} setItems={i=>update("incomes",i)} next={next} back={back}/>}
+
+      {S==="accounts" && <WizList withType title="Accounts & assets" lead="List every account separately — checking, savings, retirement, HSA, the two 529s. You'll enter balances each month." items={d.accounts} setItems={i=>update("accounts",i)} next={next} back={back}/>}
+
+      {S==="loans" && <WizList withType title="Loans & liabilities" lead="Every debt, listed separately. Your mortgage and truck loan are pre-filled." items={d.loans} setItems={i=>update("loans",i)} next={next} back={back}/>}
+
+      {S==="fixed" && <WizList title="Fixed monthly expenses" lead="The bills that stay roughly the same — mortgage, truck, credit cards, tithe, family support." items={d.fixed} setItems={i=>update("fixed",i)} next={next} back={back}/>}
+
+      {S==="variable" && <WizList title="Variable expenses" lead="The categories that move month to month — groceries, utilities, gas, discretionary." items={d.variable} setItems={i=>update("variable",i)} next={next} back={back}/>}
+
+      {S==="goals" && <>
+        <div className="step-ix">Setup · Goals</div>
+        <h2 className="serif">Set your targets</h2>
+        <p className="lead">What are you saving toward? Leave a target at zero to skip the progress bar for now.</p>
+        {d.goals.map((g,i)=>(
+          <div className="field" key={g.id}>
+            <label>{g.name}</label>
+            <div className="inp"><span className="pre">$</span>
+              <input type="number" placeholder="Target amount" value={g.target||""} onChange={e=>{const gg=[...d.goals];gg[i]={...gg[i],target:Number(e.target.value)||0};setD({...d,goals:gg});}}/>
+            </div>
+          </div>
+        ))}
+        <button className="btn" onClick={next}>Continue</button>
+        <button className="btn subtle" onClick={back} style={{marginTop:10}}>Back</button>
+      </>}
+
+      {S==="done" && <>
+        <div className="step-ix">All set</div>
+        <h2 className="serif">You're ready to go</h2>
+        <p className="lead">Your dashboard is built. Next step: open <b>Monthly Update</b> and enter a month's numbers. The dashboard fills in the moment you save.</p>
+        <button className="btn" onClick={()=>onDone(d)}>Open my dashboard</button>
+      </>}
+    </div>
+  );
+}
+function WizList({title,lead,items,setItems,next,back,withType}){
+  const TYPES=["Checking","Savings","Retirement","HSA","529","Investment","Mortgage","Auto","Other"];
+  const add=()=>setItems([...items,{id:"x"+Date.now()+Math.random().toString(36).slice(2,5),name:"",type:withType?"Other":undefined}]);
+  return (
+    <>
+      <div className="step-ix">Setup</div>
+      <h2 className="serif">{title}</h2>
+      <p className="lead">{lead}</p>
+      {items.map((it,i)=>(
+        <div key={it.id} className="rmrow">
+          {withType?(
+            <div className="twocol" style={{flex:1}}>
+              <input type="text" placeholder="Name" value={it.name} onChange={e=>{const a=[...items];a[i]={...a[i],name:e.target.value};setItems(a);}}/>
+              <select value={it.type} onChange={e=>{const a=[...items];a[i]={...a[i],type:e.target.value};setItems(a);}}>{TYPES.map(t=><option key={t}>{t}</option>)}</select>
+            </div>
+          ):(
+            <input type="text" placeholder="Name" value={it.name} onChange={e=>{const a=[...items];a[i]={...a[i],name:e.target.value};setItems(a);}}/>
+          )}
+          <button className="x" onClick={()=>setItems(items.filter((_,x)=>x!==i))}>×</button>
+        </div>
+      ))}
+      <button className="addbtn" onClick={add}>+ Add another</button>
+      <button className="btn" onClick={next} style={{marginTop:20}}>Continue</button>
+      <button className="btn subtle" onClick={back} style={{marginTop:10}}>Back</button>
+    </>
+  );
+}
+
+/* ---------- BOTTOM NAV ---------- */
+function Nav({tab,setTab}){
+  const items=[["dashboard","◈","Dashboard"],["entry","✎","Update"],["accounts","▤","Accounts"],["plan","🛡","Plan"],["trends","↗","Trends"],["settings","⚙","Setup"]];
+  return (
+    <div className="nav">
+      {items.map(([k,ic,l])=>(
+        <button key={k} className={tab===k?"on":""} onClick={()=>setTab(k)}>
+          <span className="nic">{ic}</span>{l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
